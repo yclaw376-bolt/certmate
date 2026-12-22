@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{{ 'First run' if mode == 'setup' else 'Sign in' }} - CertMate Clone</title><link rel="icon" href="/static/logo.svg" type="image/svg+xml"><link rel="stylesheet" href="/static/app.css"><script src="/static/theme.js"></script><script src="/static/app.js" defer></script></head>
+<body class="sign"{% if preview %} data-preview{% endif %}>
+<main><div class="sign-card"><img src="/static/logo.svg" alt="" width="72" height="72">
+<h1>{{ 'Create the administrator' if mode == 'setup' else 'Sign in to CertMate Clone' }}</h1><p>{{ 'This is the first run. The administrator can do everything, and a private certificate authority is created at the same time.' if mode == 'setup' else 'Manage your TLS certificates' }}</p>
+{% if error %}<p class="form-error" role="alert">{{ error.message }}</p>{% endif %}
+<form method="post" action="/{{ mode }}" data-live><input type="hidden" name="csrf_token" value="{{ csrf() }}">{% if mode == 'login' %}<input type="hidden" name="next" value="{{ target }}">{% endif %}
+<label for="username">Username</label><input id="username" name="username" required maxlength="64" autocomplete="username" autofocus value="{{ request.form.get('username', '') }}">
+<label for="password">Password</label><input id="password" name="password" type="password" required autocomplete="{{ 'new-password' if mode == 'setup' else 'current-password' }}"{% if mode == 'setup' %} minlength="{{ min_password }}"{% endif %}>
+{% if mode == 'setup' %}<label for="repeat">Repeat the password</label><input id="repeat" name="repeat" type="password" required autocomplete="new-password" minlength="{{ min_password }}"><p class="hint">At least {{ min_password }} characters.</p>{% endif %}
+<button class="btn primary" type="submit">{{ icon('right-to-bracket') }}{{ 'Create and sign in' if mode == 'setup' else 'Sign in' }}</button></form></div></main></body></html>

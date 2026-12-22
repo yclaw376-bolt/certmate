@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="csrf-token" content="{{ csrf() }}">
+<title>{% block title %}CertMate Clone{% endblock %}</title>
+<link rel="icon" href="/static/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/app.css">
+<script src="/static/theme.js"></script>
+<script src="/static/app.js" defer></script>
+</head>
+<body{% if preview %} data-preview{% endif %} data-role="{{ user.role if user else '' }}" class="{% block body_class %}{% endblock %}">
+<a class="skip" href="#main">Skip to main content</a>
+{% set here = request.path.rstrip('/') or '/' %}
+{% macro nav(path, name, symbol, key='') %}<a class="nav-icon{{ ' on' if here == path }}" href="{{ path }}" title="{{ name }}" aria-label="{{ name }}"{% if here == path %} aria-current="page"{% endif %}>{{ icon(symbol) }}</a>{% endmacro %}
+{% macro tab(path, name, symbol) %}<a class="{{ 'on' if here == path }}" href="{{ path }}"{% if here == path %} aria-current="page"{% endif %}>{{ icon(symbol) }}<span>{{ name }}</span></a>{% endmacro %}
+<nav class="top" aria-label="Main">
+  <div class="wrap">
+    <div class="top-row">
+      <a class="logo" href="/" aria-label="Dashboard"><img src="/static/logo.svg" alt="CertMate Clone" width="64" height="64"></a>
+      <h1 class="sr">CertMate Clone — SSL Certificate Manager</h1>
+      {% block top_wide %}{% endblock %}
+      <div class="top-icons">
+        <button class="nav-icon" type="button" data-open="search-box" title="Search" aria-label="Search">{{ icon('magnifying-glass') }}</button>
+        <span class="wide-only">{{ nav('/inventory', 'Certificate inventory', 'boxes-stacked') }}
+        {{ nav('/activity', 'Activity', 'clock-rotate-left') }}
+        <i class="rule"></i>
+        {{ nav('/settings', 'Settings', 'gear') }}
+        {{ nav('/redoc', 'API Docs', 'code') }}
+        {{ nav('/help', 'Help', 'circle-question') }}
+        <button class="nav-icon keys" type="button" data-open="shortcuts" title="Keyboard shortcuts" aria-label="Keyboard shortcuts">{{ icon('keyboard') }}</button></span>
+        <a class="nav-icon bell{{ ' on' if here == '/notifications' }}" href="/notifications" title="Notifications" aria-label="Notifications{{ ', %d new' % bell if bell }}">{{ icon('bell') }}{% if bell %}<b>{{ bell }}</b>{% endif %}</a>
+        <form method="post" action="/logout" data-live><input type="hidden" name="csrf_token" value="{{ csrf() }}"><button class="logout" type="submit" title="Sign out {{ user.username }}" aria-label="Sign out">{{ icon('right-from-bracket') }}</button></form>
+      </div>
+    </div>
+    {% block top_narrow %}{% endblock %}
+  </div>
+</nav>
+<nav class="bottom" aria-label="Pages">
+  {{ tab('/', 'Certs', 'certificate') }}{{ tab('/settings', 'Settings', 'gear') }}{{ tab('/help', 'Help', 'circle-question') }}{{ tab('/activity', 'Activity', 'clock-rotate-left') }}{{ tab('/inventory', 'Inventory', 'boxes-stacked') }}
+</nav>
+<main id="main"><div class="wrap">{% block main %}{% endblock %}</div></main>
+<footer><p>CertMate Clone v{{ version }} · <a href="/help">help</a></p><p>Runs on your own machine {{ icon('shield') }} with its own private CA</p></footer>
+
+<dialog id="search-box" class="small" aria-label="Search"><form method="get" action="/" class="search-form">{{ icon('magnifying-glass') }}<input type="search" name="q" placeholder="Search certificates by name, SAN or note" aria-label="Search certificates"><button class="btn primary" type="submit">Search</button></form></dialog>
+<dialog id="shortcuts" class="small" aria-labelledby="shortcuts-title"><header><h2 id="shortcuts-title">Keyboard shortcuts</h2><button type="button" class="x" data-close aria-label="Close">×</button></header>
+  <dl class="keys-list"><dt><kbd>/</kbd></dt><dd>Search</dd><dt><kbd>g</kbd> <kbd>d</kbd></dt><dd>Dashboard</dd><dt><kbd>g</kbd> <kbd>i</kbd></dt><dd>Inventory</dd><dt><kbd>g</kbd> <kbd>a</kbd></dt><dd>Activity</dd><dt><kbd>g</kbd> <kbd>n</kbd></dt><dd>Notifications</dd><dt><kbd>g</kbd> <kbd>s</kbd></dt><dd>Settings</dd><dt><kbd>?</kbd></dt><dd>This list</dd><dt><kbd>Esc</kbd></dt><dd>Close a window</dd></dl></dialog>
+<dialog id="confirm" class="small" aria-labelledby="confirm-title"><header><h2 id="confirm-title"></h2><button type="button" class="x" data-close aria-label="Close">×</button></header>
+  <div class="pad"><p id="confirm-text"></p><div id="confirm-extra"></div></div><footer><button type="button" class="btn" data-close>Cancel</button><button type="button" class="btn danger" id="confirm-yes"></button></footer></dialog>
+{% block dialogs %}{% endblock %}
+<div id="toasts" role="status" aria-live="polite"></div>
+</body>
+</html>
