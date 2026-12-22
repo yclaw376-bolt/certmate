@@ -1,0 +1,4 @@
+{% macro pill(state, text='') %}{% set s = STATES[state] %}<span class="pill {{ s[2] }}">{{ icon(s[1]) }}{{ text or s[0] }}</span>{% endmacro %}
+{% macro crumbs(name) %}<nav class="crumbs" aria-label="Breadcrumb"><a href="/" aria-label="Dashboard">{{ icon('house') }}</a>{{ icon('chevron-right') }}<span aria-current="page">{{ name }}</span></nav>{% endmacro %}
+{% macro sorter(name, key) %}<button type="button" data-sort="{{ key }}">{{ name }}{{ icon('sort') }}</button>{% endmacro %}
+{% macro keys(id, name='', chosen='', cls='') %}<select id="{{ id }}" name="{{ name }}" class="{{ cls }}">{% for k, label in KEY_TYPES.items() %}<option value="{{ k }}"{{ ' selected' if k == chosen }}>{{ label }}</option>{% endfor %}</select>{% endmacro %}

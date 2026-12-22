@@ -1,0 +1,10 @@
+{% extends 'base.html' %}{% import '_parts.html' as p with context %}
+{% block title %}Notifications - CertMate Clone{% endblock %}
+{% macro item(n) %}<li data-note="{{ n.id }}"><div class="entry"><span class="dot {{ 'amber' if n.state == 'due' else 'red' }}">{{ icon(STATES[n.state][1]) }}</span><div class="what"><b>{{ n.name }}</b><p>{% if n.state == 'expired' %}Expired {{ left(n.days_left, 'expired') }}{% else %}Expires in {{ left(n.days_left) | replace(' left', '') }}, and its renewal is {{ n.state }}{% endif %} · {{ when(n.not_after) }}</p><small>{% if n.source == 'issued' %}Issued here{% else %}Found on {{ n.endpoints | join(', ') }}{% endif %}{% if n.snoozed_until %} · snoozed until {{ when(n.snoozed_until, 'time') }}{% endif %}</small></div>
+  <div class="note-tools">{% if n.snoozed_until %}<button type="button" class="btn tiny" data-snooze="0">{{ icon('bell') }}Show again</button>{% else %}{% if n.source == 'issued' %}<a class="btn tiny" href="/?q={{ n.name | urlencode }}">Open</a>{% endif %}<select aria-label="Snooze {{ n.name }}" data-snooze-pick><option value="">Snooze…</option><option value="1">1 day</option><option value="7">7 days</option><option value="30">30 days</option></select>{% endif %}</div></div></li>{% endmacro %}
+{% block main %}
+<section class="card"><div class="head">{{ p.crumbs('Notifications') }}<div class="head-end"><button type="button" class="btn tiny" data-reload aria-label="Refresh" title="Refresh">{{ icon('arrows-rotate') }}</button></div></div>
+{% if active %}<ul class="feed">{% for n in active %}{{ item(n) }}{% endfor %}</ul>{% else %}<p class="empty">{{ icon('circle-check') }}<b>Nothing needs your attention</b><span>Certificates show up here when their renewal is due.</span></p>{% endif %}</section>
+{% if snoozed %}<section class="card"><div class="head"><h2>{{ icon('clock') }}Snoozed</h2></div><ul class="feed">{% for n in snoozed %}{{ item(n) }}{% endfor %}</ul></section>{% endif %}
+<p class="aside-note">Notices come straight from the certificates: renewing one removes its notice. Snoozing hides a notice from you only.</p>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends 'base.html' %}{% import '_parts.html' as p with context %}
+{% block title %}Activity - CertMate Clone{% endblock %}
+{% block main %}
+<div class="card"><div class="head act-head">{{ p.crumbs('Activity') }}<div class="filters"><input type="search" id="act-q" placeholder="Search domain, resource, user…" aria-label="Search the activity"><select id="act-time" aria-label="Period"><option value="0">All time</option><option value="today">Today</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option></select><select id="act-kind" aria-label="Operations"><option value="">All operations</option>{% for a in ACTIONS %}<option value="{{ a }}">{{ a | capitalize }}</option>{% endfor %}</select><button type="button" class="chip" data-reload title="Refresh" aria-label="Refresh">{{ icon('arrows-rotate') }}</button></div></div>
+  <p class="banner" id="verify-result" role="status" hidden></p>
+  <ul class="feed" role="feed">
+  {% for e in entries %}{% set look = ACTIONS.get(e.action, ('circle-info', 'gray')) %}
+  <li role="article" data-find="{{ (e.name ~ ' ' ~ e.kind ~ ' ' ~ e.actor ~ ' ' ~ e.action) | lower }}" data-action="{{ e.action }}" data-ts="{{ e.ts }}"><div class="entry" role="button" tabindex="0" aria-haspopup="dialog"><span class="dot {{ look[1] }}">{{ icon(look[0]) }}</span><div class="what"><b>{{ e.action | capitalize }}</b><p>{{ e.kind[0] | upper }}{{ e.kind[1:] }}: <strong>{{ e.name }}</strong></p><small class="narrow">{{ e.actor }} · {{ ago(e.ts) }}</small></div><div class="time"><span>{{ ago(e.ts) }}</span><span>{{ when(e.ts, 'time') }}</span><span>{{ e.actor }}</span></div>{{ icon('chevron-right') }}</div>
+    <dl hidden><dt>Entry</dt><dd>{{ e.id }}</dd><dt>When</dt><dd>{{ when(e.ts, 'time') }}</dd><dt>Who</dt><dd>{{ e.actor }}</dd>{% for k, v in e.details.items() %}<dt>{{ k | replace('_', ' ') | capitalize }}</dt><dd>{{ {True: 'yes', False: 'no'}.get(v, v) if v is boolean else v }}</dd>{% endfor %}<dt>Seal</dt><dd class="mono">{{ e.hash }}</dd></dl></li>
+  {% endfor %}</ul>
+  <p class="empty" id="act-empty" hidden><b>Nothing matches</b></p>{% if total > entries | length %}<p class="note">The newest {{ entries | length }} of {{ total }} entries are shown. The API gives access to all of them.</p>{% endif %}</div>
+<p class="verify"><button type="button" class="btn tiny" id="verify">{{ icon('shield-halved') }}Verify that the log is intact</button></p>
+{% endblock %}
+{% block dialogs %}<dialog id="entry" aria-labelledby="entry-title"><header><div><h2 id="entry-title">Activity detail</h2><p id="entry-name"></p></div><button type="button" class="x" data-close aria-label="Close">×</button></header><dl class="facts" id="entry-facts"></dl></dialog>{% endblock %}

@@ -1,0 +1,5 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Certificate report - CertMate Clone</title><link rel="stylesheet" href="/static/app.css"></head>
+<body class="report"><main><h1>Certificate report</h1><p>Made by CertMate Clone on {{ when(now, 'time') }}. Use your browser's Print to save it as a PDF.</p>
+<p><b>{{ counts.total }}</b> certificates: {{ counts.valid }} valid, {{ counts.due + counts.overdue }} expiring soon, {{ counts.expired }} expired, {{ counts.revoked }} revoked. Keys: {{ counts.weak }} weak, {{ counts.acceptable }} acceptable, {{ counts.modern }} modern, {{ counts.quantum }} that a large quantum computer could break.</p>
+<table><thead><tr><th>Subject</th><th>Issuer</th><th>Status</th><th>Expires</th><th>Key</th><th>Strength</th><th>Source</th></tr></thead><tbody>{% for i in items %}<tr><td>{{ i.subject }}</td><td>{{ i.issuer }}</td><td>{{ STATES[i.state][0] }}</td><td>{{ when(i.not_after, 'iso') }}</td><td>{{ i.key }}</td><td>{{ i.strength }}</td><td>{{ i.source }}</td></tr>{% endfor %}</tbody></table></main></body></html>
